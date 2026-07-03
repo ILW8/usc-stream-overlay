@@ -189,30 +189,32 @@ socket.onmessage = async (event) => {
 
   if (cache.scoreVisible) {
     const scores = [];
-    // for (let i = 0; i < TEAMSIZE * 2; i++) {
-    //   let score = data.tourney.clients[i]?.play?.score || 0;
-    //   if (data.tourney.clients[i]?.play?.mods?.name?.toUpperCase().includes('EZ')) {
-    //     score *= cache.map?.ez_mult || 1;
-    //   }
+    for (let i = 0; i < TEAMSIZE * 2; i++) {
+      let score = data.tourney.clients[i]?.play?.score || 0;
+      if (data.tourney.clients[i]?.play?.mods?.name?.toUpperCase().includes('EZ')) {
+        score *= cache.map?.ez_mult || 1;
+      }
 
-    //   scores.push({ id: i, score });
-    // }
+      scores.push({ id: i, score });
+    }
 
-    // cache.scoreRed = scores
-    //   .filter((s) => s.id < TEAMSIZE)
-    //   .map((s) => s.score)
-    //   .reduce((a, b) => a + b);
+    const baseScoreRed = data.tourney.totalScore.left;
+    const baseScoreBlue = data.tourney.totalScore.right;
 
-    // cache.scoreBlue = scores
-    //   .filter((s) => s.id >= TEAMSIZE)
-    //   .map((s) => s.score)
-    //   .reduce((a, b) => a + b);
+    const sumScoreRed = scores
+      .filter((s) => s.id < TEAMSIZE)
+      .map((s) => s.score)
+      .reduce((a, b) => a + b);
 
-    cache.scoreRed = data.tourney.totalScore.left;
-    cache.scoreBlue = data.tourney.totalScore.right;
+    const sumScoreBlue = scores
+      .filter((s) => s.id >= TEAMSIZE)
+      .map((s) => s.score)
+      .reduce((a, b) => a + b);
 
-    // cache.scoreRed = 1665624;
-    // cache.scoreBlue = 796743;
+    // fall back to total team scores if individual sums to 0
+    cache.scoreRed = sumScoreRed === 0 ? baseScoreRed : sumScoreRed;
+    cache.scoreBlue = sumScoreBlue === 0 ? baseScoreBlue : sumScoreBlue;
+
     const scorediff = Math.abs(cache.scoreRed - cache.scoreBlue);
 
     animation.red_score.update(cache.scoreRed);
