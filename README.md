@@ -16,3 +16,8 @@ Tosu-based osu! tournament livestream overlay for [USA States Cup 2026](https://
 | 3      | 1200 | 196  |
 | 4      | 960  | 556  |
 | 5      | 1440 | 556  |
+
+## NodeCG bundle
+
+The mappool scene has been ported to NodeCG — see [`usc-nodecg-bundle/`](usc-nodecg-bundle/README.md).
+The remaining scenes (`main`, `names`, `winner`) are still served via tosu.
