@@ -54,6 +54,14 @@ if (obs) {
       initialised = true;
       return;
     }
+    // a reset cancels the pending switch for that map, even while auto-advance is off
+    Object.keys(scheduled).forEach((id) => {
+      if (!state.entries[id]) {
+        window.clearTimeout(scheduled[id].timeoutId);
+        delete scheduled[id];
+      }
+    });
+
     if (!settings.data?.autoAdvance) return;
 
     Object.entries(state.entries).forEach(([id, entry]) => {
@@ -67,14 +75,6 @@ if (obs) {
         color: entry.color,
         timeoutId: window.setTimeout(() => obs.setCurrentScene(SCENES.gameplay), remaining),
       };
-    });
-
-    // a reset cancels the pending switch for that map
-    Object.keys(scheduled).forEach((id) => {
-      if (!state.entries[id]) {
-        window.clearTimeout(scheduled[id].timeoutId);
-        delete scheduled[id];
-      }
     });
   }, { deep: true });
 
@@ -98,6 +98,16 @@ if (obs) {
       }
     }
     lastState = newState;
+  });
+
+  // turning auto-advance off disarms every pending scene switch
+  watch(() => settings.data?.autoAdvance, (enabled) => {
+    if (enabled) return;
+    Object.keys(scheduled).forEach((id) => {
+      window.clearTimeout(scheduled[id].timeoutId);
+      delete scheduled[id];
+    });
+    window.clearTimeout(backToMappoolTimeout);
   });
 }
 </script>
