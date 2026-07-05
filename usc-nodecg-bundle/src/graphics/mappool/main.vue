@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { useReplicant } from '@usc-stream-overlay/browser_shared/vue-replicants';
+import type { PickBans } from '@usc-stream-overlay/types/schemas';
 import BeatmapCard from './beatmap-card.vue';
 
 const SCENES = { gameplay: 'gameplay', mappool: 'mappool' };
@@ -44,19 +45,18 @@ const obs: ObsStudio | undefined = (window as any).obsstudio;
 if (obs) {
   // pick -> gameplay after 10s
   const scheduled: Record<string, { color: string; timeoutId: number }> = {};
-  let initialised = false;
 
-  watch(() => pickBans.data, (state) => {
-    if (!state) return;
-    if (!initialised) {
-      // state present at page load already ran its timers before the refresh --
-      // never fire late switches
-      initialised = true;
-      return;
-    }
-    // a reset cancels the pending switch for that map, even while auto-advance is off
+  // Cancels timers for entries that are gone or no longer a pick (reset, or a ban
+  // overwriting a pick), then -- if auto-advance is on -- arms timers for live picks.
+  // Runs on every pickBans sync (including the first, i.e. after a graphic refresh) so
+  // a pick made just before a reload still fires at its original pick.time + 10s, and a
+  // stale pick from more than 10s ago is correctly skipped by the `remaining <= 0` check.
+  // `obs` is narrowed non-undefined by the enclosing `if (obs)` -- kept as a `const`
+  // arrow function (rather than a function declaration) so that narrowing carries in.
+  const syncSchedules = (state: PickBans) => {
+    // unconditional: cancels even while auto-advance is off
     Object.keys(scheduled).forEach((id) => {
-      if (!state.entries[id]) {
+      if (!state.entries[id] || state.entries[id].type !== 'pick') {
         window.clearTimeout(scheduled[id].timeoutId);
         delete scheduled[id];
       }
@@ -76,6 +76,11 @@ if (obs) {
         timeoutId: window.setTimeout(() => obs.setCurrentScene(SCENES.gameplay), remaining),
       };
     });
+  };
+
+  watch(() => pickBans.data, (state) => {
+    if (!state) return;
+    syncSchedules(state);
   }, { deep: true });
 
   // match end (Ranking -> Idle) -> back to mappool, only if OBS is on the gameplay scene
@@ -100,9 +105,13 @@ if (obs) {
     lastState = newState;
   });
 
-  // turning auto-advance off disarms every pending scene switch
+  // turning auto-advance on arms timers for any picks still inside their live window;
+  // turning it off disarms every pending scene switch
   watch(() => settings.data?.autoAdvance, (enabled) => {
-    if (enabled) return;
+    if (enabled) {
+      if (pickBans.data) syncSchedules(pickBans.data);
+      return;
+    }
     Object.keys(scheduled).forEach((id) => {
       window.clearTimeout(scheduled[id].timeoutId);
       delete scheduled[id];

@@ -26,6 +26,9 @@
 
     /* Modules */
     "module": "commonjs",                                /* Specify what module code is generated. */
+    // Combining these two as one virtual root is why compiled output lands at
+    // extension/extension/index.js instead of extension/index.js -- see the comment
+    // in the committed extension/index.js shim that re-exports the real entry point.
     "rootDirs": ["src/extension", "src/browser_shared"], /* Specify the root folders within your source files. */
     "moduleResolution": "node",                          /* Specify how TypeScript looks up a file from a given module specifier. */
     "baseUrl": ".",                                      /* Specify the base directory to resolve non-relative module names. */

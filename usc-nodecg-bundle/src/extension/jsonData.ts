@@ -14,9 +14,17 @@ async function loadJson(name: string) {
 }
 
 async function reloadData() {
-  mappoolReplicant.value = await loadJson('beatmaps.json');
-  teamsReplicant.value = await loadJson('teams.json');
-  regionsReplicant.value = await loadJson('regions.json');
+  // Load + parse all three files into locals first. If any of them is malformed,
+  // the Promise.all rejects before any replicant is touched, so a bad file never
+  // leaves the replicants in a partially-updated (mixed old/new) state.
+  const [beatmaps, teams, regions] = await Promise.all([
+    loadJson('beatmaps.json'),
+    loadJson('teams.json'),
+    loadJson('regions.json'),
+  ]);
+  mappoolReplicant.value = beatmaps;
+  teamsReplicant.value = teams;
+  regionsReplicant.value = regions;
   logger.info('loaded beatmaps, teams and regions');
 }
 

@@ -1,6 +1,7 @@
 import exitHook from 'exit-hook';
 import WebSocket from 'ws';
 import { applyPick } from '@usc-stream-overlay/browser_shared/pickban';
+import { isValidWsUrl } from '@usc-stream-overlay/browser_shared/ws-url';
 import { createLogger, get as nodecg } from './util/nodecg';
 import {
   mappoolReplicant,
@@ -67,7 +68,21 @@ function open() {
   ws?.terminate();
   lastSeenBeatmapId = undefined;
 
-  const currentWs = new WebSocket(tosuStatusReplicant.value.wsUrl);
+  let currentWs: WebSocket;
+  try {
+    currentWs = new WebSocket(tosuStatusReplicant.value.wsUrl);
+  } catch (err) {
+    // Constructor throws are synchronous and mean the URL is malformed (e.g. a bad
+    // value persisted before URL validation existed). Retrying would just spam the
+    // log with the same throw -- the operator has to set a new URL instead.
+    logger.error(
+      `failed to open websocket to ${tosuStatusReplicant.value.wsUrl}`,
+      err instanceof Error ? err.stack : err,
+    );
+    ws = undefined;
+    tosuStatusReplicant.value.connected = false;
+    return;
+  }
   ws = currentWs;
   logger.info(`connecting to ${tosuStatusReplicant.value.wsUrl}`);
 
@@ -91,6 +106,10 @@ function open() {
 }
 
 nodecg().listenFor('tosu:setUrl', (wsUrl: string) => {
+  if (!isValidWsUrl(wsUrl)) {
+    logger.warn(`ignoring invalid tosu ws url (must be ws:// or wss://): ${wsUrl}`);
+    return;
+  }
   logger.info(`ws url set to ${wsUrl}`);
   tosuStatusReplicant.value.wsUrl = wsUrl;
   open();

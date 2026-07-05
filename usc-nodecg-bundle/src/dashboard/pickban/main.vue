@@ -75,9 +75,18 @@ function resetAll() {
   confirmingReset.value = false;
 }
 
+const reloadStatus = ref<'ok' | 'error' | null>(null);
+let reloadStatusTimeout: number | undefined;
 function reloadData() {
-  ncg.sendMessage('jsondata:reload');
+  ncg.sendMessage('jsondata:reload')
+    .then(() => { reloadStatus.value = 'ok'; })
+    .catch(() => { reloadStatus.value = 'error'; })
+    .finally(() => {
+      window.clearTimeout(reloadStatusTimeout);
+      reloadStatusTimeout = window.setTimeout(() => { reloadStatus.value = null; }, 4000);
+    });
 }
+onUnmounted(() => window.clearTimeout(reloadStatusTimeout));
 
 const wsUrlDraft = ref('');
 watch(() => tosuStatus.data?.wsUrl, (v) => {
@@ -144,6 +153,9 @@ const advanceCountdown = computed(() => {
         {{ confirmingReset ? 'ARE YOU SURE?' : 'RESET ALL' }}
       </button>
       <button @click="reloadData">RELOAD _data JSON</button>
+      <span v-if="reloadStatus" class="reload-status" :class="{ error: reloadStatus === 'error' }">
+        {{ reloadStatus === 'ok' ? 'reloaded ✓' : 'reload FAILED — check JSON / NodeCG log' }}
+      </span>
       <span class="status" :class="{ ok: tosuStatus.data?.connected }">
         tosu: {{ tosuStatus.data?.connected ? 'connected' : 'disconnected' }}
       </span>
@@ -250,6 +262,9 @@ button.danger {
 
 .status { color: #ff6b6b; }
 .status.ok { color: #7bd47b; }
+
+.reload-status { color: #7bd47b; font-size: 11px; }
+.reload-status.error { color: #ff6b6b; }
 
 .ws-url {
   width: 240px;

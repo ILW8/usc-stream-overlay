@@ -2,16 +2,8 @@
   "name": "usc-nodecg-bundle",
   "version": "2.0.0",
   "description": "USC stream overlay NodeCG bundle",
-  "homepage": "https://github.com/zoton2/nodecg-vue-ts-template#readme",
-  "bugs": {
-    "url": "https://github.com/zoton2/nodecg-vue-ts-template/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/zoton2/nodecg-vue-ts-template.git"
-  },
   "license": "MIT",
-  "author": "zoton2",
+  "author": "ILW8",
   "scripts": {
     "autofix": "run-s autofix:*",
     "autofix:dashboard": "eslint --fix --no-error-on-unmatched-pattern --ext .ts,.vue src/dashboard",
