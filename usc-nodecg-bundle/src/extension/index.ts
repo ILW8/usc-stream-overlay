@@ -11,4 +11,7 @@ import { set } from './util/nodecg';
 
 export = (nodecg: NodeCG.ServerAPI<Configschema>): void => {
   set(nodecg);
+
+  require('./jsonData');
+  require('./tosu');
 };
