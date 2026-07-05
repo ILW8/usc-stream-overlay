@@ -26,12 +26,15 @@
 
     /* Modules */
     "module": "commonjs",                                /* Specify what module code is generated. */
-    "rootDir": "src/extension",                          /* Specify the root folder within your source files. */
+    "rootDir": "src",                          /* Specify the root folder within your source files. */
     "moduleResolution": "node",                          /* Specify how TypeScript looks up a file from a given module specifier. */
     "baseUrl": ".",                                      /* Specify the base directory to resolve non-relative module names. */
     "paths": {
       "@usc-stream-overlay/*": [
         "src/extension/*"
+      ],
+      "@usc-stream-overlay/browser_shared/*": [
+        "src/browser_shared/*"
       ],
       "@usc-stream-overlay/types": [
         "src/types"
@@ -112,6 +115,7 @@
   },
   "include": [
     "src/extension/**/*.ts",
+    "src/browser_shared/**/*.ts",
     "src/types/**/*.d.ts"
   ],
   "exclude": [

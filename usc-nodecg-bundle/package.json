@@ -32,6 +32,7 @@
     "lint:types": "eslint --ext .d.ts src/types",
     "schema-types": "nodecg schema-types",
     "start": "nodecg start",
+    "test": "vitest run",
     "watch": "npm run prebuild && run-p watch:*",
     "watch:browser": "npm run clean:browser && vite",
     "watch:extension": "npm run clean:extension && tsc -b tsconfig.extension.json -w"
@@ -64,6 +65,7 @@
     "vite": "^4.5.3",
     "vite-plugin-checker": "^0.6.4",
     "vite-plugin-nodecg": "^2.0.1",
+    "vitest": "^4.1.9",
     "vue": "^3.4.30",
     "vue-eslint-parser": "^9.4.3",
     "vue-tsc": "^1.8.27"

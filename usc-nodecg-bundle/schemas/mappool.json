@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MappoolData",
+  "type": "object",
+  "default": { "stage": "", "beatmaps": [] },
+  "required": ["beatmaps"],
+  "properties": {
+    "stage": { "type": "string" },
+    "beatmaps": {
+      "type": "array",
+      "items": {
+        "title": "PoolBeatmap",
+        "type": "object",
+        "required": ["beatmap_id", "identifier", "mods", "title", "artist", "mapper", "difficulty", "beatmapset_id"],
+        "properties": {
+          "beatmap_id": { "type": "integer" },
+          "identifier": { "type": "string" },
+          "mods": { "type": "string" },
+          "sr": { "type": "number" },
+          "bpm": { "type": "number" },
+          "title": { "type": "string" },
+          "artist": { "type": "string" },
+          "mapper": { "type": "string" },
+          "difficulty": { "type": "string" },
+          "beatmapset_id": { "type": "integer" },
+          "ez_mult": { "type": "number" },
+          "custom": { "type": "boolean" },
+          "original": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false
+}

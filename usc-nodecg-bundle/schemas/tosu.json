@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TosuData",
+  "type": "object",
+  "default": { "state": 1, "teamLeft": "", "teamRight": "", "beatmapId": 0 },
+  "required": ["state", "teamLeft", "teamRight", "beatmapId"],
+  "properties": {
+    "state": { "type": "integer" },
+    "teamLeft": { "type": "string" },
+    "teamRight": { "type": "string" },
+    "beatmapId": { "type": "integer" }
+  },
+  "additionalProperties": false
+}

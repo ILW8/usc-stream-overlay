@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TosuStatus",
+  "type": "object",
+  "default": { "wsUrl": "ws://127.0.0.1:24050/websocket/v2", "connected": false },
+  "required": ["wsUrl", "connected"],
+  "properties": {
+    "wsUrl": { "type": "string" },
+    "connected": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}
