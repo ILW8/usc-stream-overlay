@@ -69,6 +69,12 @@
     "compatibleRange": "^2.0.0",
     "dashboardPanels": [
       {
+        "name": "tosu",
+        "title": "tosu",
+        "file": "tosu/main.html",
+        "width": 3
+      },
+      {
         "name": "pickban",
         "title": "Pick & Ban",
         "file": "pickban/main.html",

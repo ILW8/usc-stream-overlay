@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import ncg from '@usc-stream-overlay/browser_shared/nodecg';
 import {
   applyBan, applyPick, applyReset, opposite, TeamColor,
@@ -13,7 +13,6 @@ const mappool = useReplicant('mappool');
 const pickBans = useReplicant('pickBans');
 const settings = useReplicant('settings');
 const tosu = useReplicant('tosu');
-const tosuStatus = useReplicant('tosuStatus');
 
 const modGroups = computed(() => {
   const groups = new Map<string, PoolBeatmap[]>();
@@ -88,14 +87,6 @@ function reloadData() {
 }
 onUnmounted(() => window.clearTimeout(reloadStatusTimeout));
 
-const wsUrlDraft = ref('');
-watch(() => tosuStatus.data?.wsUrl, (v) => {
-  if (v && !wsUrlDraft.value) wsUrlDraft.value = v;
-}, { immediate: true });
-function applyWsUrl() {
-  ncg.sendMessage('tosu:setUrl', wsUrlDraft.value);
-}
-
 // auto-advance countdown, derived from the newest pick's timestamp (same clock the graphic uses)
 const now = ref(Date.now());
 const ticker = window.setInterval(() => { now.value = Date.now(); }, 250);
@@ -156,11 +147,6 @@ const advanceCountdown = computed(() => {
       <span v-if="reloadStatus" class="reload-status" :class="{ error: reloadStatus === 'error' }">
         {{ reloadStatus === 'ok' ? 'reloaded ✓' : 'reload FAILED — check JSON / NodeCG log' }}
       </span>
-      <span class="status" :class="{ ok: tosuStatus.data?.connected }">
-        tosu: {{ tosuStatus.data?.connected ? 'connected' : 'disconnected' }}
-      </span>
-      <input v-model="wsUrlDraft" class="ws-url" spellcheck="false" />
-      <button @click="applyWsUrl">SET URL</button>
     </div>
     <div class="hint">
       left-click: red pick &middot; right-click: blue pick
@@ -260,19 +246,8 @@ button.danger {
 
 .state { color: #ffd479; }
 
-.status { color: #ff6b6b; }
-.status.ok { color: #7bd47b; }
-
 .reload-status { color: #7bd47b; font-size: 11px; }
 .reload-status.error { color: #ff6b6b; }
-
-.ws-url {
-  width: 240px;
-  background: #222;
-  color: #eee;
-  border: 1px solid #555;
-  padding: 3px 6px;
-}
 
 .hint {
   margin-top: 6px;
