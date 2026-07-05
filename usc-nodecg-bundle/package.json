@@ -85,7 +85,7 @@
     ],
     "graphics": [
       {
-        "file": "example/main.html",
+        "file": "mappool/main.html",
         "width": 1920,
         "height": 1080
       }
