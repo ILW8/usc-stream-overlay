@@ -77,9 +77,10 @@
     "compatibleRange": "^2.0.0",
     "dashboardPanels": [
       {
-        "name": "example",
-        "title": "Example",
-        "file": "example/main.html"
+        "name": "pickban",
+        "title": "Pick & Ban",
+        "file": "pickban/main.html",
+        "width": 6
       }
     ],
     "graphics": [
