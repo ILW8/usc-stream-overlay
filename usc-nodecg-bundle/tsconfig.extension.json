@@ -26,7 +26,7 @@
 
     /* Modules */
     "module": "commonjs",                                /* Specify what module code is generated. */
-    "rootDir": "src",                          /* Specify the root folder within your source files. */
+    "rootDirs": ["src/extension", "src/browser_shared"], /* Specify the root folders within your source files. */
     "moduleResolution": "node",                          /* Specify how TypeScript looks up a file from a given module specifier. */
     "baseUrl": ".",                                      /* Specify the base directory to resolve non-relative module names. */
     "paths": {
@@ -115,7 +115,6 @@
   },
   "include": [
     "src/extension/**/*.ts",
-    "src/browser_shared/**/*.ts",
     "src/types/**/*.d.ts"
   ],
   "exclude": [

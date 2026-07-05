@@ -24,7 +24,7 @@
     "build:extension": "tsc -b tsconfig.extension.json",
     "clean": "run-s clean:*",
     "clean:browser": "trash node_modules/.vite && trash shared/dist && trash dashboard && trash graphics",
-    "clean:extension": "trash extension",
+    "clean:extension": "trash extension/browser_shared && trash extension/extension",
     "lint": "run-s lint:* -c",
     "lint:dashboard": "eslint --no-error-on-unmatched-pattern --ext .ts,.vue src/dashboard",
     "lint:graphics": "eslint --no-error-on-unmatched-pattern --ext .ts,.vue src/graphics",
