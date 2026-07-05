@@ -70,7 +70,19 @@
   },
   "nodecg": {
     "compatibleRange": "^2.0.0",
-    "dashboardPanels": [],
-    "graphics": []
+    "dashboardPanels": [
+      {
+        "name": "example",
+        "title": "Example",
+        "file": "example/main.html"
+      }
+    ],
+    "graphics": [
+      {
+        "file": "example/main.html",
+        "width": 1920,
+        "height": 1080
+      }
+    ]
   }
 }
