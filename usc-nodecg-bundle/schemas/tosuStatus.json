@@ -2,11 +2,12 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "TosuStatus",
   "type": "object",
-  "default": { "wsUrl": "ws://127.0.0.1:24050/websocket/v2", "connected": false },
-  "required": ["wsUrl", "connected"],
+  "default": { "wsUrl": "ws://127.0.0.1:24050/websocket/v2", "wsStatus": "CLOSED", "automaticReconnect": true },
+  "required": ["wsUrl", "wsStatus", "automaticReconnect"],
   "properties": {
     "wsUrl": { "type": "string" },
-    "connected": { "type": "boolean" }
+    "wsStatus": { "type": "string", "enum": ["CLOSED", "CONNECTING", "OPEN", "CLOSING"], "default": "CLOSED" },
+    "automaticReconnect": { "type": "boolean", "default": true }
   },
   "additionalProperties": false
 }

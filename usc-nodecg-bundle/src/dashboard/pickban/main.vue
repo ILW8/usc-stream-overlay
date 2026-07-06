@@ -105,50 +105,63 @@ const advanceCountdown = computed(() => {
 
 <template>
   <div class="panel">
-    <div class="toolbar">
-      <span class="picker" :class="pickBans.data?.currentPicker">
+    <div class="row items-center q-gutter-sm q-mb-sm">
+      <QChip
+        :color="pickBans.data?.currentPicker === 'blue' ? 'blue' : 'red'"
+        text-color="white"
+      >
         {{ (pickBans.data?.currentPicker ?? 'red').toUpperCase() }} PICK
-      </span>
-      <button @click="switchPicker">SWITCH PICK</button>
-      <button :class="{ on: settings.data?.autopick }" @click="toggle('autopick')">
-        AUTOPICK: {{ settings.data?.autopick ? 'ON' : 'OFF' }}
-      </button>
-      <button :class="{ on: settings.data?.autoAdvance }" @click="toggle('autoAdvance')">
-        AUTO ADVANCE: {{ settings.data?.autoAdvance ? 'ON' : 'OFF' }}
-      </button>
-      <span v-if="advanceCountdown !== null" class="countdown">
-        &rarr; gameplay in {{ advanceCountdown }}s
-      </span>
+      </QChip>
+      <QBtn color="grey-8" icon="swap_horiz" label="Switch pick" @click="switchPicker" />
+      <QToggle
+        :model-value="settings.data?.autopick ?? false"
+        label="Autopick"
+        @update:model-value="toggle('autopick')"
+      />
+      <QToggle
+        :model-value="settings.data?.autoAdvance ?? false"
+        label="Auto advance"
+        @update:model-value="toggle('autoAdvance')"
+      />
+      <QChip v-if="advanceCountdown !== null" outline color="amber" icon="timer">
+        gameplay in {{ advanceCountdown }}s
+      </QChip>
     </div>
 
     <div v-for="[mod, maps] in modGroups" :key="mod" class="mod-group">
       <div class="mod-name">{{ mod }}</div>
       <div class="maps">
-        <div
+        <QCard
           v-for="b in maps"
           :key="b.beatmap_id"
+          flat
           class="map"
           :class="[entryFor(b)?.type, entryFor(b)?.color]"
           @click="onMapMouse($event, b)"
           @contextmenu.prevent="onMapMouse($event, b)"
         >
-          <span class="identifier">{{ b.identifier }}</span>
-          <span class="title">{{ b.artist }} - {{ b.title }}</span>
-          <span class="state">{{ cardLabel(b) }}</span>
-        </div>
+          <QCardSection class="q-pa-xs">
+            <div class="identifier">{{ b.identifier }}</div>
+            <div class="title ellipsis">{{ b.artist }} - {{ b.title }}</div>
+            <div class="state ellipsis">{{ cardLabel(b) }}</div>
+          </QCardSection>
+        </QCard>
       </div>
     </div>
 
-    <div class="toolbar footer">
-      <button class="danger" @click="resetAll">
-        {{ confirmingReset ? 'ARE YOU SURE?' : 'RESET ALL' }}
-      </button>
-      <button @click="reloadData">RELOAD _data JSON</button>
+    <div class="row items-center q-gutter-sm q-mt-sm">
+      <QBtn
+        :color="confirmingReset ? 'red-10' : 'red-9'"
+        icon="restart_alt"
+        :label="confirmingReset ? 'Are you sure?' : 'Reset all'"
+        @click="resetAll"
+      />
+      <QBtn color="grey-8" icon="refresh" label="Reload _data JSON" @click="reloadData" />
       <span v-if="reloadStatus" class="reload-status" :class="{ error: reloadStatus === 'error' }">
         {{ reloadStatus === 'ok' ? 'reloaded ✓' : 'reload FAILED — check JSON / NodeCG log' }}
       </span>
     </div>
-    <div class="hint">
+    <div class="hint text-caption">
       left-click: red pick &middot; right-click: blue pick
       &middot; +ctrl: ban &middot; +shift: reset
     </div>
@@ -157,48 +170,8 @@ const advanceCountdown = computed(() => {
 
 <style scoped>
 .panel {
-  font-family: sans-serif;
-  color: #eee;
   user-select: none;
 }
-
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-.toolbar.footer {
-  margin-top: 10px;
-}
-
-button {
-  background: #444;
-  color: #eee;
-  border: 1px solid #666;
-  padding: 4px 10px;
-  cursor: pointer;
-}
-
-button.on {
-  background: #2c6e31;
-}
-
-button.danger {
-  background: #6e2c2c;
-}
-
-.picker {
-  font-weight: bold;
-  padding: 4px 10px;
-}
-
-.picker.red { color: #ff6b6b; }
-.picker.blue { color: #6bb5ff; }
-
-.countdown { font-weight: bold; }
 
 .mod-group {
   display: flex;
@@ -220,11 +193,7 @@ button.danger {
 }
 
 .map {
-  display: flex;
-  flex-direction: column;
   width: 190px;
-  padding: 4px 6px;
-  background: #333;
   border: 2px solid #555;
   cursor: pointer;
 }
@@ -237,12 +206,7 @@ button.danger {
 .identifier { font-weight: bold; }
 
 .title,
-.state {
-  font-size: 11px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.state { font-size: 11px; }
 
 .state { color: #ffd479; }
 
@@ -251,7 +215,6 @@ button.danger {
 
 .hint {
   margin-top: 6px;
-  font-size: 11px;
   color: #999;
 }
 </style>

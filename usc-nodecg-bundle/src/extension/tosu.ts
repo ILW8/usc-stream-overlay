@@ -67,6 +67,7 @@ function open() {
   if (reconnectTimeout) clearTimeout(reconnectTimeout);
   ws?.terminate();
   lastSeenBeatmapId = undefined;
+  tosuStatusReplicant.value.wsStatus = 'CONNECTING';
 
   let currentWs: WebSocket;
   try {
@@ -80,7 +81,7 @@ function open() {
       err instanceof Error ? err.stack : err,
     );
     ws = undefined;
-    tosuStatusReplicant.value.connected = false;
+    tosuStatusReplicant.value.wsStatus = 'CLOSED';
     return;
   }
   ws = currentWs;
@@ -88,24 +89,25 @@ function open() {
 
   const scheduleReconnect = () => {
     if (currentWs !== ws) return; // superseded by a newer socket
-    tosuStatusReplicant.value.connected = false;
+    tosuStatusReplicant.value.wsStatus = 'CLOSED';
+    if (!tosuStatusReplicant.value.automaticReconnect) return;
     if (reconnectTimeout) clearTimeout(reconnectTimeout);
     reconnectTimeout = setTimeout(open, 5000);
   };
 
   currentWs.onopen = () => {
-    tosuStatusReplicant.value.connected = true;
+    tosuStatusReplicant.value.wsStatus = 'OPEN';
     logger.info('connected to tosu');
   };
   currentWs.onmessage = ({ data }) => handleMessage(data.toString());
   currentWs.onclose = () => {
-    logger.warn('tosu connection closed, retrying in 5s');
+    logger.warn('tosu connection closed');
     scheduleReconnect();
   };
   currentWs.onerror = scheduleReconnect;
 }
 
-nodecg().listenFor('tosu:setUrl', (wsUrl: string) => {
+nodecg().listenFor('tosu:open', (wsUrl: string) => {
   if (!isValidWsUrl(wsUrl)) {
     logger.warn(`ignoring invalid tosu ws url (must be ws:// or wss://): ${wsUrl}`);
     return;
@@ -115,8 +117,26 @@ nodecg().listenFor('tosu:setUrl', (wsUrl: string) => {
   open();
 });
 
-tosuStatusReplicant.value.connected = false;
-open();
+nodecg().listenFor('tosu:close', () => {
+  // Match gosumemory: an explicit close also disarms auto-reconnect so the socket
+  // stays down until the operator (RE)OPENs.
+  tosuStatusReplicant.value.automaticReconnect = false;
+  ws?.terminate();
+});
+
+// Cancel a pending reconnect the moment auto-reconnect is switched off from the dashboard.
+tosuStatusReplicant.on('change', (newVal, oldVal) => {
+  if (oldVal && oldVal.automaticReconnect && !newVal.automaticReconnect && reconnectTimeout) {
+    clearTimeout(reconnectTimeout);
+  }
+});
+
+tosuStatusReplicant.value.wsStatus = 'CLOSED';
+if (tosuStatusReplicant.value.automaticReconnect) {
+  open();
+} else {
+  logger.info('automatic reconnection is disabled');
+}
 
 exitHook(() => {
   if (reconnectTimeout) clearTimeout(reconnectTimeout);

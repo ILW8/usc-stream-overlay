@@ -8,5 +8,6 @@
 
 export interface TosuStatus {
 	wsUrl: string;
-	connected: boolean;
+	wsStatus: 'CLOSED' | 'CONNECTING' | 'OPEN' | 'CLOSING';
+	automaticReconnect: boolean;
 }
