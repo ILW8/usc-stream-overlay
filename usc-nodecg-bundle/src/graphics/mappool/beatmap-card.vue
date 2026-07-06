@@ -70,7 +70,6 @@ const isLatestPick = computed(() => {
       </div>
     </div>
     <div v-if="isLatestPick" :key="entry?.color" class="blink-overlay blinking" />
-    <div class="noise" />
     <div v-if="beatmap.custom" class="custom-label">
       {{ beatmap.original ? 'ORIGINAL!' : 'CUSTOM!' }}
     </div>
