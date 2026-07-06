@@ -326,11 +326,11 @@ html {
   font-weight: 700;
 }
 
-.red > .chat-name {
+.right > .chat-name {
   color: var(--red);
 }
 
-.blue > .chat-name {
+.left > .chat-name {
   color: var(--blue);
 }
 
