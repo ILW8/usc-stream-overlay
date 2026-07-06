@@ -168,7 +168,6 @@ class Beatmap {
 
     this.blink_overlay = $('<div></div>').addClass('blink-overlay');
     this.parent.append(this.blink_overlay);
-    this.parent.append($('<div></div>').addClass('noise'));
     if (this.beatmap.custom) {
       this.parent.append(
         $('<div></div>')
